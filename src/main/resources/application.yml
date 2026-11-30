@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: stackly
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/stackly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:stackly_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:stackly1234}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update} # 운영 전환 시 validate로 변경
+    open-in-view: false                # 커넥션 점유 방지를 위해 OSIV 비활성화
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 100  # Track -> Unit -> Concept N+1 완화
+
+# Swagger (OpenAPI 3)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+# AI 연동용 커스텀 설정
+ai:
+  api-key: ${AI_API_KEY:}
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    # 파라미터 바인딩 값까지 보고 싶을 때 주석 해제
+    # org.hibernate.orm.jdbc.bind: trace
