@@ -36,7 +36,7 @@ public class GeminiClient {
             @Value("${gemini.model:gemini-3.5-flash-lite}") String model
     ) {
         this.restClient = RestClient.builder()
-                .baseUrl("[https://generativelanguage.googleapis.com](https://generativelanguage.googleapis.com)")
+                .baseUrl("https://generativelanguage.googleapis.com")
                 .build();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey != null ? apiKey.trim() : "";
@@ -247,7 +247,7 @@ public class GeminiClient {
                     .path("parts")
                     .path(0)
                     .path("text")
-                    .asText("");
+                    .asString("");
 
             String cleaned = cleanJsonText(jsonText);
             if (cleaned.isBlank()) {
