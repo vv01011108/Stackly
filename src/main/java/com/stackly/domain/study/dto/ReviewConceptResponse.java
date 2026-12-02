@@ -7,6 +7,7 @@ import java.time.LocalDate;
 public record ReviewConceptResponse(
         Long conceptId,
         String conceptTitle,
+        String conceptSummary,
         String personalMemo,
         int reviewStage,
         LocalDate nextReviewDate,
@@ -16,6 +17,7 @@ public record ReviewConceptResponse(
         return new ReviewConceptResponse(
                 progress.getConcept().getId(),
                 progress.getConcept().getTitle(),
+                progress.getConcept().getSummary(),
                 progress.getPersonalMemo(),
                 progress.getReviewStage(),
                 progress.getNextReviewDate(),

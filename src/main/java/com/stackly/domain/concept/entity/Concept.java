@@ -39,8 +39,13 @@ public class Concept extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private VerificationStatus verificationStatus;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Difficulty difficulty;
+
     @Builder
-    public Concept(Unit unit, String title, String summary, int orderIndex, String sourceUrl, VerificationStatus verificationStatus) {
+    public Concept(Unit unit, String title, String summary, int orderIndex,
+                   String sourceUrl, VerificationStatus verificationStatus, Difficulty difficulty) {
         this.unit = unit;
         this.title = title;
         this.summary = summary;
@@ -49,6 +54,9 @@ public class Concept extends BaseTimeEntity {
         this.verificationStatus = (verificationStatus != null)
                 ? verificationStatus
                 : VerificationStatus.AI_DRAFT;
+        this.difficulty = (difficulty != null)
+                ? difficulty
+                : Difficulty.BEGINNER;
     }
 
     // 검증 완료 처리용 도메인 메서드
@@ -57,5 +65,9 @@ public class Concept extends BaseTimeEntity {
         if (sourceUrl != null && !sourceUrl.isBlank()) {
             this.sourceUrl = sourceUrl;
         }
+    }
+
+    public void verify() {
+        this.verificationStatus = VerificationStatus.VERIFIED;
     }
 }

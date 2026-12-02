@@ -3,98 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stackly - 자기주도 CS·Spring 학습</title>
+    <title>Stackly - CS·Spring 학습</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#111827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Stackly">
 </head>
 <body>
-<header class="header">
-    <div class="header-inner">
-        <h1 class="logo" id="btn-home">Stackly</h1>
-        <nav class="nav">
-            <button class="nav-btn active" data-view="home">학습 트랙</button>
-            <button class="nav-btn" data-view="review">오늘의 복습 <span id="review-badge" class="badge hidden">0</span></button>
-        </nav>
-    </div>
-</header>
-
-<main class="container">
-    <!-- 1. 메인(홈) 뷰: 이어보기 + 트랙 목록 + 커리큘럼 -->
-    <section id="view-home" class="view">
-        <div id="in-progress-section" class="section hidden">
-            <h2 class="section-title">이어서 학습하기</h2>
-            <div id="in-progress-list" class="card-grid"></div>
+<div class="app-shell">
+    <!-- 앱 상단바 -->
+    <header id="app-header" class="header">
+        <div class="header-inner">
+            <div class="brand-wrap" id="btn-home">
+                <span class="brand-mark">S</span>
+                <h1 class="logo">Stackly</h1>
+            </div>
+            <button id="btn-open-generate" class="btn btn-primary btn-sm">+ 새 레슨</button>
         </div>
+    </header>
 
-        <div class="section">
-            <h2 class="section-title">학습 트랙</h2>
-            <div id="track-list" class="track-tabs"></div>
-        </div>
-
-        <div class="section">
-            <div id="unit-list" class="unit-list"></div>
-        </div>
-    </section>
-
-    <!-- 2. 레슨 상세 뷰: 스텝 카드 + 퀴즈 + 완료 메모 -->
-    <section id="view-lesson" class="view hidden">
-        <button id="btn-back" class="btn-text">← 목록으로 돌아가기</button>
-
-        <div class="lesson-header">
-            <span id="lesson-status" class="status-pill"></span>
-            <h2 id="lesson-title"></h2>
-            <p id="lesson-summary" class="muted"></p>
-        </div>
-
-        <!-- 진행률 바 -->
-        <div class="progress-bar-wrap">
-            <div id="step-progress-bar" class="progress-bar"></div>
-        </div>
-        <p id="step-counter" class="step-counter"></p>
-
-        <!-- 스텝 카드 -->
-        <div id="step-card" class="step-card">
-            <span id="step-type-badge" class="step-type"></span>
-            <h3 id="step-title"></h3>
-            <div id="step-content" class="step-content"></div>
-            <pre id="step-code-wrap" class="code-block hidden"><code id="step-code"></code></pre>
-        </div>
-
-        <!-- 스텝 이동 버튼 -->
-        <div class="step-actions">
-            <button id="btn-prev-step" class="btn btn-secondary">이전</button>
-            <button id="btn-next-step" class="btn btn-primary">다음</button>
-        </div>
-
-        <!-- 마지막 스텝 완료 & 퀴즈 영역 -->
-        <div id="quiz-complete-box" class="quiz-box hidden">
-            <h3>확인 퀴즈</h3>
-            <p id="quiz-question" class="quiz-q"></p>
-            <button id="btn-toggle-answer" class="btn btn-secondary btn-sm">정답 및 해설 보기</button>
-            <div id="quiz-answer-box" class="quiz-a hidden">
-                <p><strong>정답:</strong> <span id="quiz-answer"></span></p>
-                <p class="muted" id="quiz-explanation"></p>
+    <!-- 메인 뷰 영역 -->
+    <main class="container">
+        <!-- 1. 홈(트랙 스테이지) 뷰 -->
+        <section id="view-home" class="view">
+            <div id="in-progress-section" class="section hidden">
+                <div class="section-header">
+                    <h2 class="section-title">이어서 풀기</h2>
+                    <span class="section-count">진행 중</span>
+                </div>
+                <div id="in-progress-list" class="continue-rail"></div>
             </div>
 
-            <hr class="divider">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">트랙</h2>
+                </div>
+                <div id="track-list" class="track-tabs" role="tablist" aria-label="학습 트랙"></div>
+            </div>
 
-            <h3>내 한 줄 메모 남기고 완료하기</h3>
-            <textarea id="personal-memo" rows="3" placeholder="오늘 배운 핵심을 내 언어로 짧게 정리해 보세요."></textarea>
-            <button id="btn-complete-lesson" class="btn btn-success">레슨 완료 (내일 첫 복습 예약)</button>
+            <div class="section">
+                <div id="unit-list" class="unit-list"></div>
+            </div>
+        </section>
+
+        <!-- 2. 레슨 학습 & 퀴즈 뷰 -->
+        <section id="view-lesson" class="view hidden">
+            <div class="lesson-top-bar">
+                <button id="btn-back" class="btn-icon-text" aria-label="나가기">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div class="lesson-progress-wrap">
+                    <div class="progress-bar-wrap">
+                        <div id="step-progress-bar" class="progress-bar"></div>
+                    </div>
+                    <span id="step-counter" class="step-counter"></span>
+                </div>
+                <span id="lesson-status" class="status-pill"></span>
+            </div>
+
+            <!-- AI_DRAFT 상태일 때만 노출되는 검증 배너 -->
+            <div id="verify-banner" class="verify-banner hidden">
+                <div class="verify-banner-text">
+                    <strong>초안 확인이 필요해요</strong>
+                    <p class="muted">내용과 코드를 훑어본 뒤 검증을 마쳐주세요.</p>
+                </div>
+                <button id="btn-verify-concept" class="btn btn-dark btn-sm">검증 완료</button>
+            </div>
+
+            <div class="lesson-intro">
+                <div class="badge-row">
+                    <span id="lesson-difficulty-badge" class="badge-chip hidden"></span>
+                    <span id="lesson-verify-badge" class="badge-chip hidden"></span>
+                </div>
+                <h2 id="lesson-title"></h2>
+                <p id="lesson-summary" class="muted"></p>
+            </div>
+
+            <!-- 스텝 카드 -->
+            <div id="step-card" class="step-card">
+                <div class="step-card-top">
+                    <span id="step-num-label" class="step-num">STEP 01</span>
+                    <span id="step-type-badge" class="step-type"></span>
+                </div>
+                <h3 id="step-title"></h3>
+                <div id="step-content" class="step-content"></div>
+                <pre id="step-code-wrap" class="code-block hidden"><code id="step-code"></code></pre>
+            </div>
+
+            <!-- 스텝 이동 컨트롤 -->
+            <div class="step-nav-row">
+                <button id="btn-prev-step" class="btn btn-secondary">이전</button>
+                <button id="btn-next-step" class="btn btn-dark">다음</button>
+            </div>
+
+            <!-- 마지막 스텝: 인터랙티브 퀴즈 & 레슨 완료 -->
+            <div id="quiz-complete-box" class="quiz-box hidden">
+                <div class="quiz-box-header">
+                    <h3>마무리 퀴즈</h3>
+                    <span id="quiz-score-label" class="section-count"></span>
+                </div>
+                <div id="quiz-list" class="quiz-list"></div>
+
+                <div class="memo-block">
+                    <label for="personal-memo" class="memo-label">내 말로 한 줄 정리</label>
+                    <textarea id="personal-memo" rows="2" placeholder="기억에 남는 핵심만 짧게 적어보세요."></textarea>
+                    <button id="btn-complete-lesson" class="btn btn-primary btn-full btn-lg">
+                        완료하고 복습 스케줄 등록
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 오늘의 복습 큐 뷰 -->
+        <section id="view-review" class="view hidden">
+            <div class="section-header">
+                <h2 class="section-title">오늘의 복습</h2>
+                <span id="review-remain-count" class="section-count"></span>
+            </div>
+            <div id="review-list" class="review-list"></div>
+        </section>
+    </main>
+
+    <!-- 앱 하단 고정 탭 바 -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="하단 메뉴">
+        <button class="bottom-nav-btn active" data-view="home">
+            <svg class="nav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>학습</span>
+        </button>
+        <button class="bottom-nav-btn" data-view="review">
+            <svg class="nav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+            </svg>
+            <span>복습</span>
+            <span id="review-badge" class="nav-badge hidden">0</span>
+        </button>
+    </nav>
+</div>
+
+<!-- 새 개념 추가 모달 (1단계 추천 -> 2단계 선택 생성) -->
+<div id="generate-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+            <div>
+                <h3 id="modal-title">새 레슨 만들기</h3>
+                <p id="modal-track-name" class="muted"></p>
+            </div>
+            <button id="btn-close-modal" class="btn-icon" aria-label="닫기">✕</button>
         </div>
-    </section>
 
-    <!-- 3. 오늘의 복습 큐 뷰 -->
-    <section id="view-review" class="view hidden">
-        <h2 class="section-title">오늘의 복습 큐</h2>
-        <p class="muted">망각 곡선 주기(1 → 3 → 7 → 14 → 30일)에 따라 오늘 복습할 개념들입니다.</p>
-        <div id="review-list" class="review-list"></div>
-    </section>
-</main>
+        <!-- 난이도 선택 -->
+        <div class="difficulty-group" role="group" aria-label="난이도 선택">
+            <button type="button" class="difficulty-btn active" data-level="BEGINNER">초급</button>
+            <button type="button" class="difficulty-btn" data-level="INTERMEDIATE">중급</button>
+            <button type="button" class="difficulty-btn" data-level="ADVANCED">고급</button>
+        </div>
+
+        <form id="generate-form" class="suggest-form">
+            <input
+                    type="text"
+                    id="input-keyword"
+                    class="text-input"
+                    placeholder="키워드 입력 (예: JPA, HTTP, 트랜잭션)"
+                    autocomplete="off"
+                    required
+            >
+            <button type="submit" id="btn-submit-suggest" class="btn btn-dark">후보 보기</button>
+        </form>
+
+        <p id="generate-status" class="generate-status hidden"></p>
+
+        <!-- 추천 선택지 목록 -->
+        <div id="suggestion-section" class="suggestion-section hidden">
+            <div id="suggestion-list" class="suggestion-list"></div>
+            <div class="suggestion-footer">
+                <button type="button" id="btn-more-suggestions" class="btn btn-secondary btn-sm">
+                    다른 후보 보기
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 토스트 알림 -->
+<div id="toast" class="toast hidden"></div>
 
 <script src="app.js"></script>
 </body>

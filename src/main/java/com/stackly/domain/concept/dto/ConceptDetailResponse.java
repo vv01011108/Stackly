@@ -1,6 +1,7 @@
 package com.stackly.domain.concept.dto;
 
 import com.stackly.domain.concept.entity.Concept;
+import com.stackly.domain.concept.entity.Difficulty;
 import com.stackly.domain.concept.entity.VerificationStatus;
 
 import java.util.List;
@@ -11,6 +12,7 @@ public record ConceptDetailResponse(
         String summary,
         String sourceUrl,
         VerificationStatus verificationStatus,
+        Difficulty difficulty,
         UserProgressResponse progress,
         List<ConceptStepResponse> steps,
         List<QuizResponse> quizzes
@@ -27,6 +29,7 @@ public record ConceptDetailResponse(
                 concept.getSummary(),
                 concept.getSourceUrl(),
                 concept.getVerificationStatus(),
+                concept.getDifficulty(),
                 progress,
                 steps,
                 quizzes

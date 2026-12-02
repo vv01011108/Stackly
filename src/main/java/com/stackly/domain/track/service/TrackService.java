@@ -3,7 +3,9 @@ package com.stackly.domain.track.service;
 import com.stackly.domain.concept.repository.ConceptRepository;
 import com.stackly.domain.track.dto.ConceptSummaryResponse;
 import com.stackly.domain.track.dto.TrackResponse;
+import com.stackly.domain.track.dto.UnitCreateRequest;
 import com.stackly.domain.track.dto.UnitResponse;
+import com.stackly.domain.track.entity.Track;
 import com.stackly.domain.track.entity.Unit;
 import com.stackly.domain.track.repository.TrackRepository;
 import com.stackly.domain.track.repository.UnitRepository;
@@ -47,5 +49,22 @@ public class TrackService {
                     return UnitResponse.of(unit, concepts);
                 })
                 .toList();
+    }
+
+    @Transactional
+    public Long createUnit(Long trackId, UnitCreateRequest request) {
+        Track track = trackRepository.findById(trackId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 트랙입니다. id=" + trackId));
+
+        int nextOrder = unitRepository.countByTrackId(trackId) + 1;
+
+        Unit unit = Unit.builder()
+                .track(track)
+                .title(request.title().trim())
+                .description(request.description() != null ? request.description().trim() : "")
+                .orderIndex(nextOrder)
+                .build();
+
+        return unitRepository.save(unit).getId();
     }
 }

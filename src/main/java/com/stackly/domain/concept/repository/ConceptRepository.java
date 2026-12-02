@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ConceptRepository extends JpaRepository<Concept, Long> {
     List<Concept> findByUnitIdOrderByOrderIndexAsc(Long unitId);
+    int countByUnitId(Long unitId);
 }
