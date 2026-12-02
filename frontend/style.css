@@ -909,6 +909,13 @@ textarea:focus {
     box-shadow: var(--shadow-card);
 }
 
+.suggest-form {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+
 .suggest-form .btn {
     flex-shrink: 0;
     white-space: nowrap;
