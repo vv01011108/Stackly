@@ -1,7 +1,7 @@
 const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 const API_BASE = isLocal
     ? "http://localhost:8080/api"
-    : "https://stackly-bz3u.onrender.com/api";
+    : "https://stackly-api-v2.onrender.com/api";
 const USER_ID = 1;
 
 // 상태 관리
