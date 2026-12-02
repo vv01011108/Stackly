@@ -860,9 +860,12 @@ textarea:focus {
 .modal-card-wide {
     width: 100%;
     max-width: 500px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
     background: var(--surface);
     border-radius: 22px 22px 0 0;
-    padding: 20px 18px 28px;
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
     box-shadow: var(--shadow-float);
 }
 
@@ -906,17 +909,19 @@ textarea:focus {
     box-shadow: var(--shadow-card);
 }
 
-.suggest-form {
-    display: flex;
-    gap: 8px;
+.suggest-form .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .text-input {
     flex: 1;
+    min-width: 0;
+    width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 9px 12px;
-    font-size: 0.88rem;
+    font-size: 16px; /* iOS Safari 입력 시 자동 줌인 방지 */
     background: var(--surface-subtle);
 }
 
@@ -1211,4 +1216,14 @@ textarea:focus {
     background: var(--surface-subtle);
     font-size: 0.82rem;
     color: #374151;
+}
+
+@media (max-width: 375px) {
+    .suggest-form {
+        flex-direction: column;
+    }
+
+    .suggest-form .btn {
+        width: 100%;
+    }
 }
