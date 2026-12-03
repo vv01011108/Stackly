@@ -28,19 +28,25 @@ public class GeminiClient {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String apiKey;
-    private final String model;
+    private final List<String> models;
 
     public GeminiClient(
             ObjectMapper objectMapper,
             @Value("${gemini.api-key:}") String apiKey,
-            @Value("${gemini.model:gemini-3.5-flash-lite}") String model
+            @Value("${gemini.models:gemini-3.8-flash,gemini-4-hydrogen,gemini-3.1-flash-lite}") List<String> models
     ) {
         this.restClient = RestClient.builder()
                 .baseUrl("https://generativelanguage.googleapis.com")
                 .build();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey != null ? apiKey.trim() : "";
-        this.model = (model != null && !model.isBlank()) ? model.trim() : "gemini-3.5-flash-lite";
+        List<String> cleanedModels = (models == null) ? List.of() : models.stream()
+                                                                    .map(String::trim)
+                                                                    .filter(s -> !s.isBlank())
+                                                                    .toList();
+        this.models = cleanedModels.isEmpty()
+                ? List.of("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.1-flash-lite")
+                : cleanedModels;
     }
 
     private String resolveDifficultyGuide(String difficulty) {
@@ -195,43 +201,62 @@ public class GeminiClient {
         );
 
         String rawResponse = null;
-        int maxRetries = 2;
+        int maxRetries = 1; // 모델당 최대 2회 시도 (실패 시 다음 모델로 빠르게 폴백)
 
-        for (int attempt = 0; attempt <= maxRetries; attempt++) {
-            try {
-                rawResponse = restClient.post()
-                        .uri("/v1beta/models/{model}:generateContent", model)
-                        .header("x-goog-api-key", apiKey)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(requestBody)
-                        .retrieve()
-                        .body(String.class);
-                break;
-            } catch (org.springframework.web.client.HttpServerErrorException.ServiceUnavailable e) {
-                log.warn("Gemini API 503 일시 오류 (시도 {}/{}): model={}", attempt + 1, maxRetries + 1, model);
-                if (attempt == maxRetries) {
-                    log.error("Gemini API 503 재시도 소진: model={}", model, e);
-                    throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
-                }
+        for (String currentModel : models) {
+            boolean fallbackToNext = false;
+
+            for (int attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
-                    Thread.sleep(1000L * (attempt + 1));
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    log.error("Gemini API 재시도 대기 중 인터럽트 발생", ie);
+                    rawResponse = restClient.post()
+                            .uri("/v1beta/models/{model}:generateContent", currentModel)
+                            .header("x-goog-api-key", apiKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(requestBody)
+                            .retrieve()
+                            .body(String.class);
+                    break;
+                } catch (org.springframework.web.client.HttpServerErrorException.ServiceUnavailable
+                         | HttpClientErrorException.TooManyRequests e) {
+                    log.warn("Gemini API 일시 오류 status={} (시도 {}/{}): model={}",
+                            e.getStatusCode(), attempt + 1, maxRetries + 1, currentModel);
+                    if (attempt == maxRetries) {
+                        log.warn("Gemini API 재시도 소진, 다음 모델로 폴백: model={}", currentModel);
+                        fallbackToNext = true;
+                        break;
+                    }
+                    try {
+                        Thread.sleep(1000L * (attempt + 1));
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        log.error("Gemini API 재시도 대기 중 인터럽트 발생", ie);
+                        throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
+                    }
+                } catch (HttpClientErrorException e) {
+                    log.error("Gemini API 클라이언트 오류 status={}, model={}, body={}",
+                            e.getStatusCode(), currentModel, e.getResponseBodyAsString(), e);
+                    throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
+                } catch (RestClientResponseException e) {
+                    log.error("Gemini API 응답 오류 status={}, model={}, body={}",
+                            e.getStatusCode(), currentModel, e.getResponseBodyAsString(), e);
+                    throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
+                } catch (Exception e) {
+                    log.error("Gemini API 호출 중 예외 발생: model={}", currentModel, e);
                     throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
                 }
-            } catch (HttpClientErrorException e) {
-                log.error("Gemini API 클라이언트 오류 status={}, model={}, body={}",
-                        e.getStatusCode(), model, e.getResponseBodyAsString(), e);
-                throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
-            } catch (RestClientResponseException e) {
-                log.error("Gemini API 응답 오류 status={}, model={}, body={}",
-                        e.getStatusCode(), model, e.getResponseBodyAsString(), e);
-                throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
-            } catch (Exception e) {
-                log.error("Gemini API 호출 중 예외 발생: model={}", model, e);
-                throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
             }
+
+            if (rawResponse != null) {
+                break; // 성공 시 모델 루프 종료
+            }
+            if (!fallbackToNext) {
+                break;
+            }
+        }
+
+        if (rawResponse == null) {
+            log.error("모든 Gemini 모델 호출 실패: models={}", models);
+            throw new CustomException(ErrorCode.AI_GENERATION_FAILED);
         }
 
         try {

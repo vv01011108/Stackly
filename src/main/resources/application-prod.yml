@@ -17,5 +17,5 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
 
 gemini:
-  api-key: ${GEMINI_API_KEY:}
-  model: gemini-3.8-flash
+  api-key: ${GEMINI_API_KEY}
+  models: ${GEMINI_MODELS:gemini-3.8-flash,gemini-4-hydrogen,gemini-3.1-flash-lite}
